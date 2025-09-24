@@ -4,7 +4,8 @@ import {
     Client,
     PrivateKey,
     AccountCreateTransaction,
-    Hbar, TokenCreateTransaction, TokenType, TokenSupplyType, PrivateKey as privateKey, TokenAssociateTransaction
+    Hbar, TokenCreateTransaction, TokenType, TokenSupplyType, PrivateKey as privateKey, TokenAssociateTransaction,
+    TransferTransaction
 } from "@hashgraph/sdk";
 dotenv.config();
 
@@ -66,13 +67,23 @@ async function createAccountDemo() {
         .setAccountId(newAccountId)
         .setTokenIds([tokenId])
         .freezeWith(client);
-    const signTx = await txAsssociate.sign(PrivateKey.fromStringDer(operatorKey))
+    const signTx = await txAsssociate.sign(newPrivateKey)
     const txAssociateResponse = await signTx.execute(client);
     const txAssociateReceipt = await txResponse.getReceipt(client);
     const txAssociateStatus = txAssociateReceipt.status;
 
     // let us console log the associate transaction status
     console.log(`\nAssociate transaction was  ${txAssociateStatus}\n`);
+    const transferTx = await new TransferTransaction()
+        .addTokenTransfer(tokenId,operatorId, -10)
+        .addTokenTransfer(tokenId,newAccountId,10)
+        .freezeWith(client);
+
+    const signTransferTx = await transferTx.sign(PrivateKey.fromStringDer(operatorKey));
+    const transferTxResponse = await signTransferTx.execute(client);
+    const transferTxReceipt = await transferTxResponse.getReceipt(client);
+    const transferTxStatus = transferTxReceipt.status;
+    console.log(`\n The TransferTxStatus: ${transferTxStatus}\n`);
 
 
 
